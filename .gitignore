@@ -1,3 +1,2 @@
-*.exe
-.vscode/
-*.ppm
+/target
+.DS_Store

@@ -1,0 +1,9 @@
+[package]
+name = "RayTracer"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+image = "0.25.10"
+rand = "0.10.5"
+rayon = "1.12.0"
