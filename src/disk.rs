@@ -13,7 +13,7 @@ pub struct Disk {
     r_out: f64,
     temperature: f64,
     opacity: f64,
-    time: f64,
+    pub time: f64,
 }
 
 fn noise(x: f64, y: f64, cells_around: u32) -> f64 {

@@ -1,7 +1,38 @@
 # Archive
-How the project got to where it is now. Everything here was made with the C++ version, which lives under the tag [`cpp`](https://github.com/protobuben/RayTracer/tree/cpp).
+How the project got to where it is now. The C++ version lives under the tag [`cpp`](https://github.com/protobuben/RayTracer/tree/cpp).
 
 [Back to README](README.md)
+
+## Gas disk (Rust)
+
+**Blackbody** disk, still solid:
+
+![solid blackbody disk](renders/rust_blackbody_disk.png)
+
+---
+**Classical physics**, the same disk without quanta. Every temperature gives the same blue - the ultraviolet catastrophe:
+
+![ultraviolet catastrophe](renders/classical.png)
+
+---
+**Transparency**, first try. The ring behind the disk came out brighter than the gas in front of it, because every layer amplified the light instead of dimming it
+
+![semitransparent disk](renders/transparency_0.5.png)
+
+---
+**Vortex**: eight straight petals after some time on their orbits
+
+![vortex](<renders/vortex test.png>)
+
+---
+**Noise**, first try. Negative numbers and a wrong neighbour, but it looks cool
+
+![glitched noise](<renders/glitched disk hash (cool looking).png>)
+
+---
+**Noise** that works, one layer of it. The final one has seven
+
+![cloudy disk](<renders/cloudy disk.png>)
 
 ## Black hole and full SR (C++)
 

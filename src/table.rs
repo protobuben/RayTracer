@@ -8,7 +8,6 @@ use crate::{
     geodesic::{GeodesicState, rk4_step, start_ray, to_cartesian},
     march::{End, Hit, MarchSettings, Path},
     ray::Ray,
-    sky::star,
     vec3::Vec3,
 };
 
@@ -19,6 +18,17 @@ pub struct SavedPath {
 
 pub struct PathTable {
     paths: Vec<SavedPath>,
+}
+
+const PATHS_PER_PIXEL: f64 = 12.0;
+const BYTES_PER_PATH: usize = 16 * 1024;
+pub fn paths_for(res_y: u32, max_mb: usize) -> usize {
+    let needed = (PATHS_PER_PIXEL * res_y as f64 * PI / 2.0).ceil() as usize;
+    let allowed = max_mb * 1024 * 1024 / BYTES_PER_PATH;
+    if allowed < needed {
+        println!("table is capped by memory: {allowed} paths instead of {needed}");
+    }
+    needed.min(allowed)
 }
 
 impl PathTable {

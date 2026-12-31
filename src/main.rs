@@ -1,5 +1,12 @@
 use crate::{
-    blackhole::BlackHole, camera::{Camera, CameraConfig}, color::blackbody_to_xyz, disk::Disk, march::MarchSettings, render::{Scene, render}, table::PathTable, vec3::Vec3,
+    blackhole::BlackHole,
+    camera::{Camera, CameraConfig},
+    color::blackbody_to_xyz,
+    disk::Disk,
+    march::MarchSettings,
+    render::{Scene, render},
+    table::{PathTable, paths_for},
+    vec3::Vec3,
 };
 
 mod blackhole;
@@ -18,10 +25,16 @@ mod table;
 mod vec3;
 
 // config
-const OUTPUT: &str = "renders/TEST.png";
-const RESOLUTION: (u32, u32) = (1920, 1080);
-const SAMPLES: u32 = 1;
+const OUTPUT: &str = "renders/black_hole.png";
+const RESOLUTION: (u32, u32) = (1920 * 8, 1080 * 8);
+const SAMPLES: u32 = 64;
 const TIME: f64 = 60.0;
+
+const MAX_CACHE_MB: usize = 2000;
+
+const DO_MULTIPLE_FRAMES: bool = false;
+const FRAMES: u32 = 240;
+const TIME_STEP: f64 = 0.4;
 
 fn main() {
     let bh = BlackHole::default();
@@ -44,8 +57,13 @@ fn main() {
     });
     let settings = MarchSettings::default();
 
-    let table = PathTable::new((cam_origin - bh.center).length(), bh, &settings, 20000);
-    let scene = Scene {
+    let table = PathTable::new(
+        (cam_origin - bh.center).length(),
+        bh,
+        &settings,
+        paths_for(RESOLUTION.1, MAX_CACHE_MB),
+    );
+    let mut scene = Scene {
         bh,
         disk,
         camera,
@@ -55,6 +73,16 @@ fn main() {
         samples: SAMPLES,
     };
 
-    let img = render(&scene);
-    img.save(OUTPUT).expect("cannot save image");
+    if DO_MULTIPLE_FRAMES {
+        std::fs::create_dir_all("renders/frames").expect("cannot create folder");
+        for frame in 0..FRAMES {
+            scene.disk.time = TIME + frame as f64 * TIME_STEP;
+            let img = render(&scene);
+            img.save(format!("renders/frames/{frame:04}.png"))
+                .expect("cannot save image");
+        }
+    } else {
+        let img = render(&scene);
+        img.save(OUTPUT).expect("cannot save image");
+    }
 }
