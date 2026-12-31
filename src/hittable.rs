@@ -6,7 +6,6 @@ pub struct HitRecord {
     pub velocity: Vec3,
     pub temperature: f64,
     pub opacity: f64,
-    pub t: f64,
 }
 
 pub trait Hittable {

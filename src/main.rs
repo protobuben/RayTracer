@@ -1,11 +1,5 @@
 use crate::{
-    blackhole::BlackHole,
-    camera::{Camera, CameraConfig},
-    color::blackbody_to_xyz,
-    disk::Disk,
-    march::MarchSettings,
-    render::{Scene, render},
-    vec3::Vec3,
+    blackhole::BlackHole, camera::{Camera, CameraConfig}, color::blackbody_to_xyz, disk::Disk, march::MarchSettings, render::{Scene, render}, table::PathTable, vec3::Vec3,
 };
 
 mod blackhole;
@@ -20,12 +14,14 @@ mod relativity;
 mod render;
 mod schwarzschild;
 mod sky;
+mod table;
 mod vec3;
 
 // config
-const OUTPUT: &str = "renders/black_hole.png";
+const OUTPUT: &str = "renders/TEST.png";
 const RESOLUTION: (u32, u32) = (1920, 1080);
-const SAMPLES: u32 = 4;
+const SAMPLES: u32 = 1;
+const TIME: f64 = 60.0;
 
 fn main() {
     let bh = BlackHole::default();
@@ -35,7 +31,8 @@ fn main() {
         3.0 * bh.rs,
         18.0 * bh.rs,
         7000.0,
-        0.5,
+        1.0,
+        TIME,
     );
     let cam_origin = Vec3::new(0.0, 5.0, 16.0) / 2.3;
     let camera = Camera::new(CameraConfig {
@@ -47,11 +44,13 @@ fn main() {
     });
     let settings = MarchSettings::default();
 
+    let table = PathTable::new((cam_origin - bh.center).length(), bh, &settings, 20000);
     let scene = Scene {
         bh,
         disk,
         camera,
         settings,
+        table,
         exposure: 1.0 / blackbody_to_xyz(4500.0).y,
         samples: SAMPLES,
     };

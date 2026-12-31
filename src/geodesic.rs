@@ -1,12 +1,12 @@
-use std::ops::{Add, Mul};
 use crate::blackhole::BlackHole;
-use crate::vec3::Vec3;
 use crate::schwarzschild::derivative;
+use crate::vec3::Vec3;
+use std::ops::{Add, Mul};
 
 #[derive(Debug, Clone, Copy)]
 pub struct GeoFrame {
-    u: Vec3,
-    w: Vec3,
+    pub u: Vec3,
+    pub w: Vec3,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -29,7 +29,7 @@ impl Mul<f64> for GeodesicState {
             phi: self.phi * rhs,
             dt: self.dt * rhs,
             dr: self.dr * rhs,
-            dphi: self.dphi * rhs            
+            dphi: self.dphi * rhs,
         }
     }
 }
@@ -43,7 +43,7 @@ impl Add for GeodesicState {
             phi: self.phi + rhs.phi,
             dt: self.dt + rhs.dt,
             dr: self.dr + rhs.dr,
-            dphi: self.dphi + rhs.dphi            
+            dphi: self.dphi + rhs.dphi,
         }
     }
 }
@@ -53,8 +53,8 @@ pub fn rk4_step(s: GeodesicState, h: f64, bh: BlackHole) -> GeodesicState {
     let k2 = derivative(s + k1 * (h / 2.0), bh);
     let k3 = derivative(s + k2 * (h / 2.0), bh);
     let k4 = derivative(s + k3 * h, bh);
-    
-    s + (k1 + k2*2.0 + k3*2.0 + k4) * (h/6.0)
+
+    s + (k1 + k2 * 2.0 + k3 * 2.0 + k4) * (h / 6.0)
 }
 
 pub fn start_ray(origin: Vec3, dir: Vec3, bh: BlackHole) -> (GeodesicState, GeoFrame) {

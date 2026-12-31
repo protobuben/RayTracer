@@ -1,4 +1,9 @@
+use std::sync::LazyLock;
 use crate::vec3::Vec3;
+
+static COLORS: LazyLock<Vec<Vec3>> = LazyLock::new(|| {
+    (0..=20_000).map(|i| blackbody_exact(i as f64 * 5.0)).collect()
+});
 
 pub fn tonemap(mut c: Vec3) -> Vec3 {
     let min = c.x.min(c.y).min(c.z);
@@ -56,7 +61,7 @@ pub fn xyz_to_srgb(xyz: Vec3) -> Vec3 {
     tonemap(srgb_prime).map(apply_gamma)
 }
 
-pub fn blackbody_to_xyz(temperature: f64) -> Vec3 {
+fn blackbody_exact(temperature: f64) -> Vec3 {
     let mut sum = Vec3::default();
     for lambda in (380..780).step_by(5) {
         let x = 1.4388e7 / (lambda as f64 * temperature);
@@ -64,6 +69,12 @@ pub fn blackbody_to_xyz(temperature: f64) -> Vec3 {
         sum += light*wavelength_to_xyz(lambda as f64);
     }
     sum
+}
+
+pub fn blackbody_to_xyz(temperature: f64) -> Vec3 {
+    let idx = temperature / 5.0;
+    if idx < 1.0 || idx as usize + 1 >= COLORS.len() { return blackbody_exact(temperature); }
+    Vec3::lerp(COLORS[idx as usize], COLORS[idx as usize + 1], idx.fract())
 }
 
 pub fn classical_to_xyz(temperature: f64) -> Vec3 {

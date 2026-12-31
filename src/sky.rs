@@ -55,7 +55,7 @@ pub fn star(dir: Vec3) -> Option<Star> {
     })
 }
 
-fn hash(mut x: u32) -> u32 {
+pub fn hash(mut x: u32) -> u32 {
     x ^= x >> 16;
     x = x.wrapping_mul(0x7feb352d);
     x ^= x >> 15;

@@ -11,6 +11,7 @@ use crate::{
     ray::Ray,
     relativity::{doppler_factor, doppler_from_source, grav_g},
     sky::star,
+    table::PathTable,
     vec3::Vec3,
 };
 
@@ -19,12 +20,15 @@ pub struct Scene {
     pub disk: Disk,
     pub camera: Camera,
     pub settings: MarchSettings,
+    pub table: PathTable,
     pub exposure: f64,
     pub samples: u32,
 }
 
 fn ray_light(ray: Ray, scene: &Scene) -> Vec3 {
-    let path = march(ray, &scene.disk, scene.bh, &scene.settings);
+    // let path = march(ray, &scene.disk, scene.bh, &scene.settings);
+    let path = scene.table.trace(ray, &scene.disk, scene.bh);
+
     let mut light = Vec3::default();
     let mut left = 1.0;
 
