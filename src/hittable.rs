@@ -5,6 +5,7 @@ pub struct HitRecord {
     pub p: Vec3,
     pub velocity: Vec3,
     pub temperature: f64,
+    pub opacity: f64,
     pub t: f64,
 }
 

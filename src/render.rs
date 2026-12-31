@@ -1,5 +1,3 @@
-use std::num::FpCategory::Infinite;
-
 use rayon::prelude::*;
 
 use image::{Rgb, RgbImage};
@@ -9,7 +7,7 @@ use crate::{
     camera::Camera,
     color::{blackbody_to_xyz, classical_to_xyz, xyz_to_srgb},
     disk::Disk,
-    march::{MarchResult, MarchSettings, march},
+    march::{End, MarchSettings, Path, march},
     ray::Ray,
     relativity::{doppler_factor, doppler_from_source, grav_g},
     sky::star,
@@ -26,10 +24,35 @@ pub struct Scene {
 }
 
 fn ray_light(ray: Ray, scene: &Scene) -> Vec3 {
-    match march(ray, &scene.disk, scene.bh, &scene.settings) {
-        MarchResult::Horizon => Vec3::default(),
-        MarchResult::Escaped { dir } => match star(dir) {
-            None => Vec3::default(),
+    let path = march(ray, &scene.disk, scene.bh, &scene.settings);
+    let mut light = Vec3::default();
+    let mut left = 1.0;
+
+    for hit in path.hits {
+        let (record, dir) = (hit.record, hit.dir);
+
+        let gravshift = grav_g(
+            scene.bh.rs,
+            (ray.origin - scene.bh.center).length(),
+            (record.p - scene.bh.center).length(),
+        );
+        let doppler = doppler_factor(
+            ray.direction,
+            scene.camera.cfg.velocity_dir,
+            scene.camera.cfg.beta,
+        );
+        let gas = doppler_from_source(dir, record.velocity);
+
+        let d = gravshift * doppler * gas;
+
+        light += blackbody_to_xyz(record.temperature * d) * record.opacity * left;
+        left *= 1.0 - record.opacity;
+    }
+
+    match path.end {
+        End::Horizon => {}
+        End::Escaped { dir } => match star(dir) {
+            None => {}
             Some(s) => {
                 let gravshift = grav_g(
                     scene.bh.rs,
@@ -43,27 +66,14 @@ fn ray_light(ray: Ray, scene: &Scene) -> Vec3 {
                 );
 
                 let d = gravshift * doppler_factor;
-                let light = blackbody_to_xyz(s.temperature * d) / blackbody_to_xyz(s.temperature).y;
-                light * s.brightness / scene.exposure
+                let star_light =
+                    blackbody_to_xyz(s.temperature * d) / blackbody_to_xyz(s.temperature).y;
+                light += star_light * s.brightness / scene.exposure * left
             }
         },
-        MarchResult::Hit { record, dir } => {
-            let gravshift = grav_g(
-                scene.bh.rs,
-                (ray.origin - scene.bh.center).length(),
-                (record.p - scene.bh.center).length(),
-            );
-            let doppler = doppler_factor(
-                ray.direction,
-                scene.camera.cfg.velocity_dir,
-                scene.camera.cfg.beta,
-            );
-            let gas = doppler_from_source(dir, record.velocity);
-
-            let d = gravshift * doppler * gas;
-            blackbody_to_xyz(record.temperature * d)
-        }
     }
+
+    light
 }
 
 pub fn render(scene: &Scene) -> RgbImage {

@@ -22,6 +22,11 @@ mod schwarzschild;
 mod sky;
 mod vec3;
 
+// config
+const OUTPUT: &str = "renders/black_hole.png";
+const RESOLUTION: (u32, u32) = (1920, 1080);
+const SAMPLES: u32 = 4;
+
 fn main() {
     let bh = BlackHole::default();
     let disk = Disk::new(
@@ -30,13 +35,14 @@ fn main() {
         3.0 * bh.rs,
         18.0 * bh.rs,
         7000.0,
+        0.5,
     );
     let cam_origin = Vec3::new(0.0, 5.0, 16.0) / 2.3;
     let camera = Camera::new(CameraConfig {
         origin: cam_origin,
         look_at: bh.center,
-        res_x: 1920,
-        res_y: 1080,
+        res_x: RESOLUTION.0,
+        res_y: RESOLUTION.1,
         ..Default::default()
     });
     let settings = MarchSettings::default();
@@ -47,10 +53,9 @@ fn main() {
         camera,
         settings,
         exposure: 1.0 / blackbody_to_xyz(4500.0).y,
-        samples: 4,
+        samples: SAMPLES,
     };
 
     let img = render(&scene);
-    img.save("renders/classical.png")
-        .expect("cannot save image");
+    img.save(OUTPUT).expect("cannot save image");
 }

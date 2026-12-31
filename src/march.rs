@@ -6,10 +6,20 @@ pub struct MarchSettings {
     pub max_steps: u32,
 }
 
-pub enum MarchResult {
-    Hit { record: HitRecord, dir: Vec3 },
+
+pub struct Hit {
+    pub record: HitRecord,
+    pub dir: Vec3
+}
+
+pub enum End {
     Escaped { dir: Vec3 },
     Horizon,
+}
+
+pub struct Path {
+    pub hits: Vec<Hit>,
+    pub end: End
 }
 
 impl Default for MarchSettings { 
@@ -18,9 +28,10 @@ impl Default for MarchSettings {
     }
 }
 
-pub fn march(ray: Ray, disk: &Disk, bh: BlackHole, settings: &MarchSettings) -> MarchResult {
+pub fn march(ray: Ray, disk: &Disk, bh: BlackHole, settings: &MarchSettings) -> Path {
     let (mut state, frame) = start_ray(ray.origin, ray.direction, bh);
     let mut a = to_cartesian(state, frame, bh.center);
+    let mut hits = Vec::new();
 
     for _ in 0..settings.max_steps {
         let step = settings.h * (state.r / (4.0 * bh.rs)).max(1.0);
@@ -28,17 +39,26 @@ pub fn march(ray: Ray, disk: &Disk, bh: BlackHole, settings: &MarchSettings) -> 
         let b = to_cartesian(state, frame, bh.center);
 
         if let Some(record) = disk.hit(Ray::new(a, b-a), 0.0, 1.0) {
-            return MarchResult::Hit { record, dir: (b-a).unit() };
+            hits.push(Hit { record, dir: (b-a).unit() });
         }
         if state.r < 1.05 * bh.rs {
-            return MarchResult::Horizon;
+            return Path {
+                hits,
+                end: End::Horizon
+            };
         }
         if state.r > settings.escape_r {
-            return MarchResult::Escaped { dir: (b-a).unit() };
+            return Path {
+                hits,
+                end: End::Escaped { dir: (b-a).unit() }
+            };
         }
 
         a = b;
     }
 
-    MarchResult::Horizon
+    Path {
+        hits,
+        end: End::Horizon
+    }
 }

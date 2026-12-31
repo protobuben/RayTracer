@@ -9,16 +9,18 @@ pub struct Disk {
     r_in: f64,
     r_out: f64,
     temperature: f64,
+    opacity: f64
 }
 
 impl Disk {
-    pub fn new(bh: BlackHole, normal: Vec3, r_in: f64, r_out: f64, temperature: f64) -> Self {
+    pub fn new(bh: BlackHole, normal: Vec3, r_in: f64, r_out: f64, temperature: f64, opacity: f64) -> Self {
         Disk {
             bh,
             normal: normal.unit(),
             r_in,
             r_out,
             temperature,
+            opacity
         }
     }
 }
@@ -38,7 +40,8 @@ impl Hittable for Disk {
             p: point, 
             velocity: self.bh.orbit_speed(r) * self.normal.cross(&(point-self.bh.center)).unit(), 
             temperature: self.temperature * (self.r_in / r).powf(0.75),
-            t 
+            opacity: self.opacity,
+            t
         })
     }
 }
